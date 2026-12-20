@@ -8,6 +8,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from useful_architectures.transformers.attention import MultiHeadAttention
 from  useful_architectures.positionnal_encodings import sin_cos_positionnal_encoding
+import backbone
+
+
 
 
 class Aifi(torch.nn.Module):
@@ -65,8 +68,57 @@ class Aifi(torch.nn.Module):
 
 
 
+
+
+
+class RepVGG(torch.nn.Module):
+    def __init__(self, input_dim, training):
+        super(RepVGG, self).__init__()
+        self.training = training
+        self.input_dim = input_dim
+
+        self.channel1_conv = torch.nn.Conv2d(self.input_dim, self.input_dim, kernel_size=3, padding=1)
+        self.channel1_batchnorm = torch.nn.BatchNorm2d(self.input_dim)
+
+        self.channel2_conv = torch.nn.Conv2d(self.input_dim, self.input_dim, kernel_size=1)
+        self.channel2_batchnorm = torch.nn.BatchNorm2d(self.input_dim)
+
+        self.channel3_batchnorm = torch.nn.BatchNorm2d(self.input_dim)
+        
+        self.relu = torch.nn.ReLU()
+
+
+    def channel1(self, input):
+        result = self.channel1_conv(input)
+        result = self.channel1_batchnorm(result)
+        return result
+
+
+    def channel2(self, input):
+        result = self.channel2_conv(input)
+        result = self.channel2_batchnorm(result)
+        return result
+
+
+    def channel3(self, input):
+        return self.channel3_batchnorm(input)
+
+
+    def forward(self, input):
+        result = self.channel1(input) + self.channel2(input) + self.channel3(input)
+        result = self.relu(result)
+        return result
+
+
+
+
+
+
+
 class Ccff(torch.nn.Module):
-    pass
+    def __init__(self):
+        super(Ccff, self).__init__()
+    
 
 
 
