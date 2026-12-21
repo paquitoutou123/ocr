@@ -3,12 +3,14 @@ import torchtext
 import numpy
 
 
-class sinusoidal_positionnal_encoding():
+
+class sinusoidal_positionnal_encoding(torch.nn.Module):
 
     def __init__(self, dimension, length):
         """
         it is meant to receive a length-uplet itself whose components are dimension-uplets
         """
+        super(sinusoidal_positionnal_encoding, self).__init__()
         self.dimension = dimension
         self.length = length
 
@@ -16,14 +18,12 @@ class sinusoidal_positionnal_encoding():
 
     def sin_cos_positionnal_encoding(self, input):
         
-        pos_encoding = [torch.zeros(self.dimension) for k in range(self.length)]
-        for k in range(self.length):
-            for j in range(self.dimension):
-                if (j%2 == 0):
-                    pos_encoding[k][j] = numpy.sin(k/10000**((2*j)/self.dimension))
-                else:
-                    pos_encoding[k][j] = numpy.cos(k/10000**((2*j)/self.dimension))
+        pos = torch.arange(self.length, dtype=torch.float32, device=input.device).unsqueeze(1)  
+        j   = torch.arange(self.dimension, dtype=torch.float32, device=input.device).unsqueeze(0)
+        
+        angles = pos / torch.pow(10000.0, (2 * j) / self.dimension)                               
+        encoding = torch.where(j % 2 == 0, torch.sin(angles), torch.cos(angles))   
 
-        return pos_encoding
+        return encoding
 
 
